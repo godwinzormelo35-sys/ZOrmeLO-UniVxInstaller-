@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UniVxInstaller - App Store + Builder</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0f172a">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#fff;padding:14px;padding-bottom:90px}
+#lock{position:fixed;inset:0;background:#0f172a;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#lock img{width:90px;height:90px;border-radius:20px;object-fit:cover}
+#lock h2{margin:14px 0 6px}
+#lock p{color:#94a3b8;font-size:13px}
+#lock input{width:100%;max-width:280px;padding:14px;border-radius:12px;border:none;margin-top:14px;font-size:20px;text-align:center;letter-spacing:6px}
+#lock button{width:100%;max-width:280px;padding:13px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-weight:bold;font-size:16px;margin-top:10px}
+#lockErr{color:#f87171;margin-top:8px;font-size:13px;min-height:18px}
+.top{background:#fff;color:#0f172a;border-radius:18px;padding:16px;text-align:center}
+.top img{width:70px;height:70px;border-radius:16px;object-fit:cover}
+.top h1{font-size:24px;margin-top:6px}
+.top p{font-size:13px;color:#475569;margin-top:4px}
+#clock{font-size:13px;font-weight:bold;color:#2563eb;background:#eff6ff;padding:6px 10px;border-radius:20px;display:inline-block;margin-bottom:8px}
+.badge{display:inline-block;background:#16a34a;color:#fff;padding:5px 12px;border-radius:20px;font-size:12px;margin-top:8px}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tab{flex:1;text-align:center;padding:12px;border-radius:12px;background:#1e293b;font-weight:bold;cursor:pointer}
+.tab.active{background:#2563eb}
+.search input{width:100%;padding:12px;border-radius:12px;border:none;font-size:15px;margin-bottom:12px}
+.card{background:#fff;color:#111;border-radius:16px;padding:14px;margin-bottom:12px}
+.card h3{font-size:18px}
+.card p{font-size:13px;color:#475569;margin:6px 0 10px;line-height:1.4}
+.row{display:flex;gap:8px}
+.btn{flex:1;text-align:center;padding:11px;border-radius:10px;font-size:14px;font-weight:bold;text-decoration:none;border:none;cursor:pointer}
+.open{background:#2563eb;color:#fff}
+.apk{background:#16a34a;color:#fff}
+.gh{background:#111;color:#fff}
+.small{font-size:12px;color:#94a3b8;margin-top:6px}
+.warn{background:#fef3c7;color:#92400e;border-radius:10px;padding:10px;font-size:12px;margin-top:8px}
+.box{background:#fff;color:#111;border-radius:16px;padding:14px;margin-bottom:12px}
+.box h3{font-size:17px}
+.box p{font-size:13px;color:#475569;margin:6px 0}
+.box input,.box select,.box textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #cbd5e1;margin-top:8px;font-size:14px}
+.box textarea{height:90px}
+.send{background:#2563eb;color:#fff;border:none;width:100%;padding:12px;border-radius:10px;margin-top:10px;font-weight:bold;font-size:15px}
+.green{background:#16a34a;color:#fff;border:none;width:100%;padding:12px;border-radius:10px;margin-top:10px;font-weight:bold}
+.red{background:#dc2626;color:#fff;border:none;width:100%;padding:12px;border-radius:10px;margin-top:8px;font-weight:bold}
+#aiOut,#buildOut{white-space:pre-wrap;font-size:14px;line-height:1.5;background:#f1f5f9;padding:10px;border-radius:10px;margin-top:10px;min-height:60px}
+#preview{border:1px solid #cbd5e1;border-radius:10px;margin-top:10px;width:100%;height:220px}
+.footer{position:fixed;left:0;right:0;bottom:0;background:#020617;padding:12px;text-align:center;font-size:12px;color:#94a3b8}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="lock">
+<div id="lockClock" style="font-size:13px;font-weight:bold;color:#60a5fa;margin-bottom:10px">Loading time...</div>
+<img src="icon.png" alt="Lock">
+<h2>UniVxInstaller</h2>
+<p>Secured • Enter PIN to open</p>
+<input id="pinInput" type="password" inputmode="numeric" placeholder="•••••" maxlength="5">
+<button onclick="unlockApp()">Unlock</button>
+<div id="lockErr"></div>
+</div>
+
+<div class="top">
+<div id="clock">Loading time...</div><br>
+<img src="icon.png" alt="UniVxInstaller">
+<h1>UniVxInstaller</h1>
+<p>App Store + Builder • Secured</p>
+<div class="badge">🔒 Secured • PIN Protected</div>
+<div style="margin-top:10px"><button onclick="lockApp()" style="background:#dc2626;color:#fff;border:none;padding:8px 16px;border-radius:20px;font-weight:bold">🔒 Lock App</button></div>
+</div>
+
+<div class="tabs">
+<div class="tab active" id="tabStore" onclick="showTab('store')">🏬 App Store</div>
+<div class="tab" id="tabBuild" onclick="showTab('build')">🛠️ Builder</div>
+<div class="tab" id="tabAI" onclick="showTab('ai')">🤖 AI</div>
+</div>
+
+<div id="pageStore">
+<div class="search"><input id="search" placeholder="Search app..." oninput="filterApps()"></div>
+<div class="card" data-name="univxinstaller">
+<h3>🚀 UniVxInstaller</h3>
+<p>Main installer. App Store + Builder in one.</p>
+<div class="row">
+<a class="btn open" href="https://godwinzormelo35-sys.github.io/ZOrmeLO-UniVxInstaller-/" target="_blank">Open</a>
+<a class="btn gh" href="https://github.com/godwinzormelo35-sys/ZOrmeLO-UniVxInstaller-" target="_blank">Repo</a>
+</div>
+<div class="warn">⚠️ Security: Only install apps you trust. Check the link before you install.</div>
+<div class="small">Version 6.0 • Secured • Live • Real Time</div>
+</div>
+<div class="card" data-name="zai universal">
+<h3>🤖 ZAi UNIVERSAL</h3>
+<p>One AI for everything, for everyone, for everywhere.</p>
+<div class="row">
+<a class="btn open" href="#" onclick="safeOpen('');return false;">Open</a>
+<a class="btn apk" href="#" onclick="safeInstall('ZAi');return false;">Install</a>
+</div>
+</div>
+<div class="card" data-name="lotto master key">
+<h3>🎯 LOTTO MASTER KEY</h3>
+<p>Lotto numbers and Master Key analysis for Ghana NLA games.</p>
+<div class="row">
+<a class="btn open" href="#" onclick="safeOpen('');return false;">Open</a>
+<a class="btn apk" href="#" onclick="safeInstall('Lotto');return false;">Install</a>
+</div>
+</div>
+<div class="card" data-name="zormelo search">
+<h3>🔍 Zormelo Search</h3>
+<p>Fast search with live suggestions, camera and image reading.</p>
+<div class="row">
+<a class="btn open" href="#" onclick="safeOpen('');return false;">Open</a>
+<a class="btn apk" href="#" onclick="safeInstall('Search');return false;">Install</a>
+</div>
+</div>
+</div>
+
+<div id="pageBuild" class="hidden">
+<div class="box">
+<h3>Step 1 - Your App Link or Code</h3>
+<p>Paste a website link OR paste HTML code. Only HTTPS links are safe.</p>
+<input id="appLink" placeholder="Paste website link: https://...">
+<textarea id="appCode" placeholder="OR paste HTML code here..."></textarea>
+<input id="appName" placeholder="App Name: e.g. My New App">
+<button class="send" onclick="previewApp()">Preview App</button>
+<button class="red" onclick="clearBuilder()">🗑️ Delete Wrong Paste / Clear All</button>
+<iframe id="preview"></iframe>
+<div id="buildOut">Preview will show here. After preview, go to Step 2.</div>
+<div class="warn">⚠️ Do not paste code from strangers. If you paste wrong, tap Delete Wrong Paste to clear it.</div>
+</div>
+<div class="box">
+<h3>Step 2 - Package To APK</h3>
+<p>1. Copy your app link from Step 1<br>2. Open htmltoapk.com<br>3. Paste link, put App Name<br>4. Create APK, Download, Install</p>
+<button class="green" onclick="window.open('https://htmltoapk.com','_blank')">Open htmltoapk.com</button>
+</div>
+<div class="box">
+<h3>Step 3 - Put On Repo</h3>
+<p>1. Create new repo<br>2. Add file index.html, paste your code<br>3. Settings > Pages > main > Save<br>4. Copy your live link and use it in Step 2</p>
+<button class="send" onclick="window.open('https://github.com/new','_blank')">Create New Repo</button>
+</div>
+</div>
+
+<div id="pageAI" class="hidden">
+<div class="box">
+<h3>AI Helper • Secured</h3>
+<p>Put your own key. Key stays on your phone only. Hidden as •••••.</p>
+<select id="provider"><option value="groq">Groq - Fast</option><option value="gemini">Gemini - Google</option></select>
+<input id="apiKey" type="password" placeholder="Paste API key - gsk_ or AIza...">
+<label style="font-size:12px"><input type="checkbox" onclick="let k=document.getElementById('apiKey');k.type=this.checked?'text':'password';" style="width:auto"> Show key</label>
+<textarea id="q" placeholder="Ask AI: e.g. Build me a calculator app code"></textarea>
+<button class="send" onclick="askAI()">Ask AI</button>
+<button class="red" onclick="clearAI()">🗑️ Delete Wrong Paste / Clear</button>
+<button class="red" onclick="clearKey()">🗑️ Delete Key</button>
+<div id="aiOut">AI answer will show here...</div>
+</div>
+</div>
+
+<div class="footer">UniVxInstaller • V6.0 Secured • PIN 77777 • <span id="footClock"></span></div>
+
+<script>
+function updateClock(){
+  let now = new Date();
+  let date = now.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+  let time = now.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  let txt = date + ' • ' + time;
+  let a = document.getElementById('clock'); if(a) a.textContent = txt;
+  let b = document.getElementById('lockClock'); if(b) b.textContent = txt;
+  let c = document.getElementById('footClock'); if(c) c.textContent = txt;
+}
+setInterval(updateClock, 1000);
+updateClock();
+function unlockApp(){
+  let pin=document.getElementById('pinInput').value.trim();
+  if(pin==='77777'){document.getElementById('lock').style.display='none';}
+  else{document.getElementById('lockErr').textContent='Wrong PIN. Try again.';document.getElementById('pinInput').value='';}
+}
+function lockApp(){document.getElementById('lock').style.display='flex';document.getElementById('pinInput').value='';}
+function showTab(t){
+  document.getElementById('pageStore').classList.toggle('hidden',t!=='store');
+  document.getElementById('pageBuild').classList.toggle('hidden',t!=='build');
+  document.getElementById('pageAI').classList.toggle('hidden',t!=='ai');
+  document.getElementById('tabStore').classList.toggle('active',t==='store');
+  document.getElementById('tabBuild').classList.toggle('active',t==='build');
+  document.getElementById('tabAI').classList.toggle('active',t==='ai');
+}
+function filterApps(){
+  let v=document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('.card').forEach(c=>{c.style.display=c.dataset.name.includes(v)?'block':'none';});
+}
+function safeOpen(link){
+  if(!link){alert('Add your app link first in code.');return;}
+  if(!link.startsWith('https://')){alert('Unsafe link! Only HTTPS links are allowed.');return;}
+  window.open(link,'_blank');
+}
+function safeInstall(name){
+  let ok=confirm('Security Warning\n\nYou are about to install: '+name+'\n\nOnly install if you trust this app.\n\nTap OK to continue, Cancel to stop.');
+  if(ok){alert('Add your APK link for '+name+' in code to finish install.');}
+}
+function previewApp(){
+  let link=document.getElementById('appLink').value.trim();
+  let code=document.getElementById('appCode').value.trim();
+  let name=document.getElementById('appName').value.trim()||'My App';
+  let out=document.getElementById('buildOut');
+  if(code){
+    document.getElementById('preview').srcdoc=code;
+    out.textContent='Preview ready for: '+name;
+  } else if(link){
+    if(!link.startsWith('https://')){out.textContent='Unsafe link! Use only HTTPS links starting with https://';return;}
+    document.getElementById('preview').src=link;
+    out.textContent='Preview ready for: '+name+'\nLink: '+link+'\nSafe HTTPS link ✔';
+  } else { out.textContent='Paste a link OR paste code first.'; }
+}
+function clearBuilder(){
+  if(!confirm('Delete all paste in Builder?'))return;
+  document.getElementById('appLink').value='';
+  document.getElementById('appCode').value='';
+  document.getElementById('appName').value='';
+  document.getElementById('preview').src='';
+  document.getElementById('preview').srcdoc='';
+  document.getElementById('buildOut').textContent='Cleared. Paste again.';
+}
+function clearAI(){
+  if(!confirm('Delete question and answer?'))return;
+  document.getElementById('q').value='';
+  document.getElementById('aiOut').textContent='AI answer will show here...';
+}
+function clearKey(){
+  if(!confirm('Delete your API key?'))return;
+  document.getElementById('apiKey').value='';
+  alert('Key deleted.');
+}
+async function askAI(){
+  let key=document.getElementById('apiKey').value.trim();
+  let q=document.getElementById('q').value.trim();
+  let prov=document.getElementById('provider').value;
+  let out=document.getElementById('aiOut');
+  if(!key){out.textContent='Please paste your API key first.';return;}
+  if(!q){out.textContent='Please type a question.';return;}
+  out.textContent='Thinking...';
+  try{
+    if(prov==='groq'){
+      let r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'system',content:'You are a helpful app builder. Give full single-file HTML code when asked. Give short clear steps.'},{role:'user',content:q}]})});
+      let d=await r.json();
+      out.textContent=d.choices?.[0]?.message?.content||'Error: '+JSON.stringify(d).slice(0,300);
+    }else{
+      let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:q}]}]})});
+      let d=await r.json();
+      out.textContent=d.candidates?.[0]?.content?.parts?.[0]?.text||'Error: '+JSON.stringify(d).slice(0,300);
+    }
+  }catch(e){out.textContent='Network error. Check internet and key.';}
+}
+</script>
+</body>
+</html>
